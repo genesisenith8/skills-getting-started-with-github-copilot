@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
       // Clear loading message
       activitiesList.innerHTML = "";
 
-      // Populate activities list
+      activitySelect.length = 1;
       Object.entries(activities).forEach(([name, details]) => {
         const activityCard = document.createElement("div");
         activityCard.className = "activity-card";
@@ -27,6 +27,29 @@ document.addEventListener("DOMContentLoaded", () => {
           <p><strong>Availability:</strong> ${spotsLeft} spots left</p>
         `;
 
+        const title = document.createElement('strong');
+        title.textContent = 'Participants';
+        const members = document.createElement('ul');
+        members.className = 'participants';
+        for (const email of details.participants) {
+          const item = document.createElement('li');
+          item.textContent = email;
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.textContent = '×';
+          remove.setAttribute('aria-label', 'Unregister ' + email);
+          remove.onclick = async () => {
+            if (!confirm('Unregister ' + email + ' from ' + name + '?')) return;
+            try {
+              const reply = await fetch('/activities/' + encodeURIComponent(name) + '/unregister?email=' + encodeURIComponent(email), {method:'DELETE'});
+              if (!reply.ok) throw new Error('Could not unregister');
+              await fetchActivities();
+            } catch (error) { alert(error.message); }
+          };
+          item.append(remove);
+          members.append(item);
+        }
+        activityCard.append(title, members);
         activitiesList.appendChild(activityCard);
 
         // Add option to select dropdown
@@ -62,6 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
         messageDiv.textContent = result.message;
         messageDiv.className = "success";
         signupForm.reset();
+        await fetchActivities();
       } else {
         messageDiv.textContent = result.detail || "An error occurred";
         messageDiv.className = "error";
