@@ -142,3 +142,7 @@ footer {
   padding: 20px;
   color: #666;
 }
+
+.participants {list-style:none;padding:0}
+.participants li {display:flex;align-items:center;justify-content:space-between;overflow-wrap:anywhere}
+.participants button {width:auto;background:#a12739;color:white;padding:2px 8px;margin:3px}
